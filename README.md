@@ -118,7 +118,7 @@ $`c`$를 계산할 날이 10일보다 적거나 값이 0.5와 2 사이를 벗어
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/algorithm_dark.png">
-  <img src="assets/algorithm.png" width="100%" alt="Algorithm 1, day-ahead group generation forecast. Line 1 splits the sites into two groups. Lines 2 to 5 blend nine models separately for the daily total and the hourly shape, for each of three input versions (UM, UK, AIFS). Lines 6 to 14 average the UM and UK versions, take the daily total from UK when the 30-day clearness ratio is between 0.95 and 1.05 or UM has been missing for 3 days, and blend in the AIFS daily total with weight 1/3 or 2/3. Line 15 scales by 1.01 and caps at clear-sky generation.">
+  <img src="assets/algorithm.png" width="100%" alt="Algorithm 1, day-ahead group generation forecast. Line 1 splits the sites into two groups. Lines 2 to 7 run for each of three input versions (UM, UK, AIFS): nine models (3 GBDTs and 6 neural nets) are blended separately for the daily total and the hourly shape in six ensemble variants, and the variants are combined (daily total from the mean of six, shape from the mean of four). Lines 8 to 16 average the UM and UK versions, take the daily total from UK when the 30-day clearness ratio is between 0.95 and 1.05 or UM has been missing for 3 days, and blend in the AIFS daily total with weight 1/3 or 2/3. Line 17 scales by 1.01 and caps at clear-sky generation.">
 </picture>
 
 학습 기간 자료로 검증했을 때 오차가 줄어든 정도는 이랬다.
