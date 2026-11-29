@@ -116,32 +116,12 @@ $`c`$를 계산할 날이 10일보다 적거나 값이 0.5와 2 사이를 벗어
 
 앞의 과정을 알고리즘으로 정리하면 이렇다. 실제 제출 파일에 들어간 작은 보정 단계 몇 개는 뺐다.
 
-```math
-\begin{array}{rll}
-\hline
- & \textbf{Algorithm 1}\ \ \text{다음 날 묶음별 발전량 예측} & \\ \hline
- & \textbf{입력: }\text{발전소 정보, 날씨 예보, 학습 기간 발전량} & \\[0pt]
- & \textbf{출력: }\hat y_{g,t}\ \ (\text{묶음 }g\text{, 대상일의 시각 }t) & \\[4pt]
-1 & G_1,\,G_2\leftarrow\text{묶음 나누기(발전소)} & \triangleright\ \text{평가 기간 내내 고정}\\[0pt]
-2 & \textbf{for}\ v\in\{\mathrm{UM},\mathrm{UK},\mathrm{AIFS}\}\ \textbf{do} & \triangleright\ \text{세 가지 입력 버전}\\[0pt]
-3 & \quad \hat y^{(m)}\leftarrow\text{모델 }m\text{의 묶음 예측 (입력 }v\text{)},\ \ m=1,\dots,9 & \\[0pt]
-4 & \quad \hat y^{L}\leftarrow\sum_m\alpha_m\hat y^{(m)},\quad \hat y^{S}\leftarrow\sum_m\beta_m\hat y^{(m)} & \\[0pt]
-5 & \quad \hat y^{v}_{g,t}\leftarrow\hat y^{S}_{g,t}\cdot\sum_{t'\in d}\hat y^{L}_{g,t'}\Big/\sum_{t'\in d}\hat y^{S}_{g,t'} & \triangleright\ \text{총량은 }L\text{, 모양은 }S\\[0pt]
-6 & \textbf{for}\ \text{대상일 }d\text{, 묶음 }g\ \textbf{do} & \\[0pt]
-7 & \quad \bar y\leftarrow\tfrac12\bigl(\hat y^{\mathrm{UM}}+\hat y^{\mathrm{UK}}\bigr) & \\[0pt]
-8 & \quad \rho\leftarrow\sum_{d'=d-30}^{d-1}\kappa^{\mathrm{UK}}_{d'}\Big/\sum_{d'=d-30}^{d-1}\kappa^{\mathrm{UM}}_{d'} & \triangleright\ \text{최근 30일 맑음 지수 비}\\[0pt]
-9 & \quad \textbf{if}\ 0.95\le\rho\le1.05\ \textbf{or}\ \text{직전 3일 UM 없음}\ \textbf{then} & \\[0pt]
-10 & \qquad \hat y\leftarrow\bar y\cdot T^{\mathrm{UK}}_{g,d}/\bar T_{g,d},\quad a\leftarrow1/3 & \triangleright\ \text{총량만 영국 버전}\\[0pt]
-11 & \quad \textbf{else} & \\[0pt]
-12 & \qquad \hat y\leftarrow\bar y,\quad a\leftarrow2/3 & \\[0pt]
-13 & \quad c\leftarrow\sum_{d'=d-30}^{d-1}T_{g,d'}\Big/\sum_{d'=d-30}^{d-1}T^{\mathrm{AIFS}}_{g,d'} & \triangleright\ \text{10일 미만이거나 }[0.5,\,2]\text{ 밖이면 }1\\[0pt]
-14 & \quad \hat y\leftarrow\hat y\cdot\bigl((1-a)\,T_{g,d}+a\,c\,T^{\mathrm{AIFS}}_{g,d}\bigr)/T_{g,d} & \triangleright\ \text{AIFS 총량 섞기}\\[0pt]
-15 & \quad \hat y\leftarrow\min\bigl(1.01\,\hat y,\ \text{청천 발전량}\bigr) & \\[0pt]
-16 & \textbf{return}\ \hat y & \\ \hline
-\end{array}
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/algorithm_dark.png">
+  <img src="assets/algorithm.png" width="100%" alt="Algorithm 1, day-ahead group generation forecast. Line 1 splits the sites into two groups. Lines 2 to 5 blend nine models separately for the daily total and the hourly shape, for each of three input versions (UM, UK, AIFS). Lines 6 to 14 average the UM and UK versions, take the daily total from UK when the 30-day clearness ratio is between 0.95 and 1.05 or UM has been missing for 3 days, and blend in the AIFS daily total with weight 1/3 or 2/3. Line 15 scales by 1.01 and caps at clear-sky generation.">
+</picture>
 
-각 단계가 오차를 얼마나 줄였는지는 평가 기간 전의 자료로 쟀다. 학습에 쓰지 않은 뒤쪽 기간을 맞혀 보는 방식이다.
+학습 기간 자료로 검증했을 때 오차가 줄어든 정도는 이랬다.
 
 | 한 것 | 오차 감소 |
 |---|---|
