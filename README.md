@@ -2,7 +2,7 @@
 
 제6회 POSTECH·KAIST·UNIST AI & 데이터사이언스 경진대회 × 2026 POSTECH OIBC Big Data Challenge에 4명이 한 팀(스타벅스 전기도둑들)으로 참가해 학부 부문 최우수상을 받았다. 태양광 발전소 253곳의 다음 날 발전량을 시간마다 맞히는 대회였고, 10월 초부터 11월 13일 마감까지 6주 정도 붙잡고 있었다.
 
-핵심 코드 일부는 [src/](src/)에 올렸다.
+코드는 [src/](src/)에 올렸다.
 
 ## 대회
 
@@ -131,12 +131,26 @@ $`c`$를 계산할 날이 10일보다 적거나 값이 0.5와 2 사이를 벗어
 
 ## 코드
 
-제출 코드에서 내가 맡은 부분 중 핵심만 골라 올렸다. 대회 자료와 예보 파일은 넣지 않았다.
+전처리부터 세 버전 결합까지, 제출 코드를 정리해서 [src/](src/)에 올렸다. 제출 파일에 들어간 사후 보정 단계(눈, 이슬, 주말, 저녁 같은 조건마다 거는 작은 배율과 마지막 보정)는 뺐다. 그래서 이 코드가 만드는 예측은 실제 제출 파일과 조금 다르다. 대회 자료와 예보 파일은 넣지 않았다.
 
 | 파일 | 내용 |
 |---|---|
-| [src/grid_features.py](src/grid_features.py) | 기상청 UM, 영국 기상청, AIFS 예보를 6×6 칸 맑음 지수로 바꾼다 (구름 지도) |
-| [src/combine.py](src/combine.py) | 영국 예보를 믿는 날을 고르고, 세 버전을 합친 뒤 1.01 배율과 청천 상한을 건다 |
-| [src/solar.py](src/solar.py) | 시각 칸과 대기 상단 일사 |
+| [run.py](src/run.py) | 실행기. 버전마다 전처리, 모델, 묶음 나누기를 돌리고 마지막에 세 버전을 합친다 |
+| [features.py](src/features.py) | 전처리. 대회 자료와 외부 예보로 입력 표와 신경망 입력을 만든다 |
+| [grid_features.py](src/grid_features.py), [gfs_feat.py](src/gfs_feat.py), [cams_feat.py](src/cams_feat.py), [solar.py](src/solar.py) | 외부 예보를 고정 상자와 6×6 칸 값으로 바꾼다 (구름 지도) |
+| [grouping.py](src/grouping.py) | 묶음 나누기와 제출 파일 쓰기 |
+| [forecast_um.py](src/forecast_um.py) | 모델 9개 학습과 하루 총량, 시간 모양 앙상블 |
+| [group_member.py](src/group_member.py) | 묶음 합계를 바로 예측하는 모델 |
+| [forecast_uk.py](src/forecast_uk.py), [forecast_aifs.py](src/forecast_aifs.py) | 영국 기상청 버전과 AIFS 버전 |
+| [weights.json](src/weights.json) | 내부 검증 해에서 고른 앙상블 비율 |
+| [combine.py](src/combine.py) | 세 버전 결합, 1.01 배율과 청천 상한 |
 
-모델 학습과 묶음 나누기 코드, 제출 파일에 들어간 작은 보정 단계는 넣지 않았다.
+대회 자료는 `data/`에, 날짜별 예보 파일은 `cache/<원천>/`에 두고 이렇게 돌린다.
+
+```
+pip install -r requirements.txt
+python src/run.py forecast_um
+python src/run.py forecast_uk
+python src/run.py forecast_aifs
+python src/run.py final
+```
